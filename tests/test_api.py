@@ -15,10 +15,17 @@ def post(csv: bytes, risk_level="1.0", max_weight="0.15"):
     )
 
 
-def test_raiz_redirige_a_docs():
-    response = client.get("/", follow_redirects=False)
-    assert response.status_code == 307
-    assert response.headers["location"] == "/docs"
+def test_raiz_sirve_la_interfaz_web():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "/optimize-portfolio" in response.text
+
+
+def test_csv_de_ejemplo_se_puede_descargar(sample_csv_bytes):
+    response = client.get("/sample-returns.csv")
+    assert response.status_code == 200
+    assert response.content == sample_csv_bytes
 
 
 def test_health():

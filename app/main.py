@@ -1,16 +1,19 @@
 """API REST del servicio de optimización de portafolios."""
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
 
 from app.data import parse_returns_csv
 from app.errors import PortfolioError
 from app.optimizer import optimize_portfolio
 
 MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MB
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+SAMPLE_CSV = Path(__file__).resolve().parent.parent / "data" / "sample_returns.csv"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("portfolio-optimizer")
@@ -26,9 +29,15 @@ app = FastAPI(
 
 
 @app.get("/", include_in_schema=False)
-def root() -> RedirectResponse:
-    """La raíz lleva a la documentación interactiva."""
-    return RedirectResponse(url="/docs")
+def home() -> FileResponse:
+    """Interfaz web para probar el servicio desde el navegador."""
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/sample-returns.csv", include_in_schema=False)
+def sample_returns() -> FileResponse:
+    """CSV de ejemplo (retornos sintéticos) para probar sin datos propios."""
+    return FileResponse(SAMPLE_CSV, media_type="text/csv", filename="sample_returns.csv")
 
 
 @app.get("/health")
