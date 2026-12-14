@@ -58,7 +58,6 @@ async def optimize(
 
     try:
         returns = parse_returns_csv(content)
-        # El solver es CPU-intensivo: se corre fuera del event loop para no bloquearlo.
         result = await run_in_threadpool(optimize_portfolio, returns, risk_level, max_weight)
     except PortfolioError as exc:
         logger.info("Request rechazado: %s", exc)

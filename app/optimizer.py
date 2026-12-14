@@ -24,7 +24,7 @@ from app.errors import InfeasibleError, InvalidInputError
 TRADING_DAYS = 252
 # Holgura numérica al comparar el riesgo mínimo con risk_level.
 TOLERANCE = 1e-6
-# Pesos menores a esto se consideran 0 (ruido numérico del solver).
+# Pesos menores a esto se consideran 0.
 WEIGHT_CUTOFF = 1e-6
 
 
@@ -43,14 +43,7 @@ def estimate_inputs(returns: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _risk_factor(sigma: np.ndarray) -> np.ndarray:
-    """Matriz L tal que w' Sigma w = ||L' w||^2.
-
-    Escribir el riesgo como una norma (en vez de w' Sigma w) hace que la restricción
-    de volatilidad sea un cono de segundo orden, que los solvers resuelven de forma
-    muy estable, y permite comparar directamente contra risk_level (no su cuadrado).
-    """
-    # Ledoit-Wolf entrega una matriz definida positiva; el pequeño "jitter" es solo
-    # una protección numérica para activos casi idénticos.
+    """Matriz L tal que w' Sigma w = ||L' w||^2."""
     jitter = 1e-12 * np.eye(sigma.shape[0])
     return np.linalg.cholesky(sigma + jitter)
 
@@ -98,10 +91,8 @@ def optimize_portfolio(
     mu, sigma = estimate_inputs(returns)
     L = _risk_factor(sigma)
 
-    # 1) ¿Es alcanzable el riesgo pedido? Se compara contra el mínimo posible.
     _, min_vol = min_volatility(L, max_weight)
     if min_vol > risk_level + TOLERANCE:
-        # Se redondea hacia arriba para que el valor sugerido siempre funcione.
         suggested = math.ceil(min_vol * 10_000) / 10_000
         raise InfeasibleError(
             f"risk_level={risk_level} es menor que la volatilidad anual mínima "
