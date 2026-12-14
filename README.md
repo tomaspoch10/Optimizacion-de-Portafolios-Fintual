@@ -2,11 +2,13 @@
 
 Servicio REST en Python que, a partir de los retornos diarios de un universo de activos, entrega el portafolio de **máximo retorno esperado** con una **volatilidad anual menor o igual a `risk_level`** y un **peso por activo menor o igual a `max_weight`**.
 
-- **URL pública:** `https://<TU_URL>` ← _completar después del deploy_
-- **Documentación interactiva:** `https://<TU_URL>/docs`
+- **URL pública:** https://portfolio-optimizer-hs9c.onrender.com
+- **Documentación interactiva:** https://portfolio-optimizer-hs9c.onrender.com/docs
+
+> El servicio está en el plan gratis de Render, que se suspende tras 15 minutos sin tráfico. Si no ha recibido llamadas recientes, la primera puede tardar alrededor de un minuto mientras se levanta; las siguientes responden de inmediato.
 
 ```bash
-curl -X POST https://<TU_URL>/optimize-portfolio \
+curl -X POST https://portfolio-optimizer-hs9c.onrender.com/optimize-portfolio \
   -H "Content-Type: multipart/form-data" \
   -F "file=@data/sample_returns.csv" \
   -F "risk_level=0.10" \
@@ -132,7 +134,7 @@ gcloud run deploy portfolio-optimizer \
   --memory 1Gi
 ```
 
-**Render:** New → Web Service → conectar el repo → Runtime "Docker". En el plan gratis el servicio se suspende cuando no hay tráfico, y la primera llamada puede tardar unos segundos.
+**Render:** New → Web Service → conectar el repo → Runtime "Docker". En el plan gratis el servicio se suspende tras 15 minutos sin tráfico, y la primera llamada después de eso tarda alrededor de un minuto.
 
 ---
 
