@@ -15,6 +15,12 @@ def post(csv: bytes, risk_level="1.0", max_weight="0.15"):
     )
 
 
+def test_raiz_redirige_a_docs():
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"
+
+
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
 

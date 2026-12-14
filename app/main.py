@@ -4,6 +4,7 @@ import logging
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import RedirectResponse
 
 from app.data import parse_returns_csv
 from app.errors import PortfolioError
@@ -22,6 +23,12 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """La raíz lleva a la documentación interactiva."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")
